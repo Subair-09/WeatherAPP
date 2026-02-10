@@ -15,7 +15,7 @@ spec:
     spec:
       containers:
       - name: weather-app
-        image: studentdemoacr.azurecr.io/weather-app:latest
+        image: skillstudentdemoacr.azurecr.io/weather-app:latest
         ports:
         - containerPort: 8080
         livenessProbe:

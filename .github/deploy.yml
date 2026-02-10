@@ -1,0 +1,29 @@
+name: CI/CD to AKS
+
+on:
+  push:
+    branches: [main]
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+
+    - uses: azure/login@v1
+      with:
+        creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+    - run: |
+        az acr build \
+          --registry ${{ secrets.ACR_NAME }} \
+          --image weather-app:${{ github.sha }} .
+
+    - run: |
+        az aks get-credentials \
+          --resource-group ${{ secrets.RESOURCE_GROUP }} \
+          --name ${{ secrets.CLUSTER_NAME }}
+
+    - run: |
+        kubectl set image deployment/weather-app \
+        weather-app=${{ secrets.ACR_NAME }}.azurecr.io/weather-app:${{ github.sha }}
